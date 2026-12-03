@@ -21,7 +21,8 @@ DMG="dist/PeaseBar-${VER}.dmg"
 # ---------- 1) 构建 ----------
 if [[ "$SKIP_BUILD" != "1" ]]; then
   "$PY" setup.py py2app
-  rm -f "${APP}"/Contents/Resources/lib/python3.*/config   # 悬空软链会让验签必炸
+  # 悬空软链会让验签必炸（T86②）；find 删除，无匹配不报错
+  find "${APP}"/Contents/Resources/lib -maxdepth 2 -name config -type l -delete 2>/dev/null || true
 fi
 
 # ---------- 2) 签名：由内向外，全部 Developer ID + 时间戳；主程序带硬化运行时+entitlements ----------
