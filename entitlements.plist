@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- 非沙盒：辅助功能/事件合成/组容器直写是产品核心，沙盒化即功能残废（MAS 定论见 docs） -->
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+	<!-- py2app 内嵌解释器与部分 C 扩展需要可写可执行内存映射 -->
+	<key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+	<true/>
+	<!-- 嵌套 .so/dylib 由本脚本统一重签，理论上可开库校验；保守放行以保证重装/换架构兼容 -->
+	<key>com.apple.security.cs.disable-library-validation</key>
+	<true/>
+</dict>
+</plist>

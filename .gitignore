@@ -13,3 +13,4 @@ releases/
 # 虚拟环境
 .venv/
 venv/
+tmp-release.log
