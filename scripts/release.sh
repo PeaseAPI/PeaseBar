@@ -15,8 +15,7 @@ CERTS="${CERTS:-../PeaseTerm/MacOS/certificates}"
 KEY_ID=JM97TCV7PB
 ISSUER=ae1cabe6-6659-490f-a143-fad83a145fbf
 APP=dist/PeaseBar.app
-VER=$(defaults read "$(pwd)/${APP}/Contents/Info.plist" CFBundleShortVersionString 2>/dev/null || echo 1.0.0)
-DMG="dist/PeaseBar-${VER}.dmg"
+DMG="dist/PeaseBar-$(defaults read "$(pwd)/${APP}/Contents/Info.plist" CFBundleShortVersionString 2>/dev/null || echo 1.0.0).dmg"   # 构建后再读才准（版本唯一源 peasebar/__init__.py）
 
 # ---------- 1) 构建 ----------
 if [[ "$SKIP_BUILD" != "1" ]]; then
