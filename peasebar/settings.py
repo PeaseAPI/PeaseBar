@@ -1654,6 +1654,24 @@ class SettingsController(NSObject):
         """
         if getattr(self, "_pending_cfg", None) is None or getattr(self, "_applying", False):
             return
+        # 盲态守卫（2026-12-06 事故）：换签/重装会把辅助功能授权洗掉（T86③），
+        # 此时盘点恒 0，草稿若丢了盘上已有的隐藏键，应用 = 把用户显隐布局静默清空，
+        # 而 CC plist 里的 isAllowed=false 仍生效——被藏图标从此无人显回。
+        # 此状态下拒绝应用（含关窗自动应用，同走本入口），先恢复权限再动布局。
+        disk_cfg = sections.load_config()
+        _hid = (sections.SECTION_HIDDEN, sections.SECTION_ALWAYS_HIDDEN)
+        disk_hidden = {k for k, s in disk_cfg["sections"].items() if s in _hid}
+        draft_hidden = {k for k, s in self._pending_cfg["sections"].items() if s in _hid}
+        if not AXIsProcessTrusted() and disk_hidden - draft_hidden:
+            alert = NSAlert.alloc().init()
+            alert.setMessageText_(tr("layout.blind.title"))
+            alert.setInformativeText_(tr("layout.blind.body"))
+            alert.addButtonWithTitle_(tr("common.ok"))
+            alert.runModal()
+            print(f"[PeaseBar] 应用守卫：辅助功能权限缺失且草稿丢失 "
+                  f"{len(disk_hidden - draft_hidden)} 个隐藏键，拒绝应用"
+                  "（先在系统设置恢复 PeaseBar 的辅助功能授权）")
+            return
         self._undo.append(sections.snapshot(sections.load_config()))
         if len(self._undo) > UNDO_LIMIT:
             del self._undo[0]
@@ -2028,9 +2046,15 @@ class SettingsController(NSObject):
         cfg = sections.load_config()
         if not cfg.get("real_bar", True):
             return
+        # AX 守卫降级（2026-12-06 事故）：换签/重装洗掉辅助功能授权后，旧版在
+        # 这里整段跳过 → config 的显隐意图无人执行，CC plist 里的 isAllowed=
+        # false 变成无人管理的僵尸态（图标消失且退出 App 也不回来）。CC 通道
+        # 本质是 plist 读写 + 重启 Agent，不依赖辅助功能；盘点空转时各 AX 依赖
+        # 段（栏上实况补写/实效自检/侧车过滤）自然退化为零动作，安全。拖拽
+        # 路线本就停用，无需 AX 守卫。授权恢复后盘点/自检自动满血。
         if not AXIsProcessTrusted():
-            print("[PeaseBar] 启动同步：无辅助功能权限，跳过真实菜单栏镜像")
-            return
+            print("[PeaseBar] 启动同步：辅助功能权限缺失，CC 通道对齐降级继续"
+                  "（免 AX；授权恢复后盘点/自检自动恢复）")
 
         # ---- 主通道：CC 按 App 显隐（不受收纳条容量限制；细节见 sync_cc_now）----
         r = self.sync_cc_now()

@@ -147,6 +147,10 @@ _STRINGS = {
         "layout.reset.body": "把弹窗显示/永久隐藏的图标全部带回菜单栏，并清空自定义顺序。"
                              "改动先暂存，点「应用改动」后才写盘生效；应用前可用 ⌘Z 撤销。",
         "layout.reset.btn": "重置",
+        "layout.blind.title": "暂时不能应用改动",
+        "layout.blind.body": "PeaseBar 当前没有辅助功能权限，无法盘点菜单栏实况；"
+                             "此时应用会丢失已有的显隐设置且被藏的图标无法找回。"
+                             "请先在系统设置 → 隐私与安全性 → 辅助功能里重新勾选 PeaseBar，再回来应用改动。",
         "layout.apply": "应用改动",
         "layout.applying": "应用中…",
         "layout.apply.tip": "把本次所有布局改动写盘并立刻生效（显隐与顺序一次对齐真实菜单栏）",
@@ -163,6 +167,7 @@ _STRINGS = {
         "common.system": "系统", "common.cancel": "取消",
         "common.recapture": "重新抓取图标",
         "common.open_settings": "打开系统设置",
+        "common.ok": "知道了",
         "common.ax_settings": "打开辅助功能设置",
         # ---- 通用页 ----
         "spec.general.app": "应用",
@@ -340,6 +345,10 @@ _STRINGS = {
         "layout.reset.body": "把彈出顯示/永久隱藏的圖示全部帶回選單列，並清空自訂順序。"
                              "變更先暫存，按「套用變更」後才寫入生效；套用前可用 ⌘Z 復原。",
         "layout.reset.btn": "重置",
+        "layout.blind.title": "暫時不能套用變更",
+        "layout.blind.body": "PeaseBar 目前沒有輔助功能權限，無法盤點選單列實況；"
+                             "此時套用會遺失已有的顯隱設定且被藏的圖示無法找回。"
+                             "請先在系統設定 → 隱私與安全性 → 輔助功能裡重新勾選 PeaseBar，再回來套用變更。",
         "layout.apply": "套用變更",
         "layout.applying": "套用中…",
         "layout.apply.tip": "把本次所有佈局變更寫入並立刻生效（顯隱與順序一次對齊真實選單列）",
@@ -356,6 +365,7 @@ _STRINGS = {
         "common.system": "系統", "common.cancel": "取消",
         "common.recapture": "重新抓取圖示",
         "common.open_settings": "開啟系統設定",
+        "common.ok": "知道了",
         "common.ax_settings": "開啟輔助功能設定",
         "spec.general.app": "應用程式",
         "launch.title": "登入時啟動 PeaseBar",
@@ -527,6 +537,11 @@ _STRINGS = {
                              "custom order. Changes are staged first and take effect when you click "
                              "Apply; ⌘Z undoes before applying.",
         "layout.reset.btn": "Reset",
+        "layout.blind.title": "Can’t Apply Changes Right Now",
+        "layout.blind.body": "PeaseBar currently has no Accessibility permission, so the menu bar can’t be "
+                             " inventoried. Applying now would silently drop your existing visibility layout, "
+                             "and hidden icons could no longer be restored. Please re-enable PeaseBar under "
+                             "System Settings → Privacy & Security → Accessibility, then apply again.",
         "layout.apply": "Apply Changes",
         "layout.applying": "Applying…",
         "layout.apply.tip": "Save all staged layout changes and take effect now (visibility & order "
@@ -544,6 +559,7 @@ _STRINGS = {
         "common.system": "System", "common.cancel": "Cancel",
         "common.recapture": "Recapture Icons",
         "common.open_settings": "Open System Settings",
+        "common.ok": "OK",
         "common.ax_settings": "Open Accessibility Settings",
         "spec.general.app": "App",
         "launch.title": "Launch PeaseBar at Login",
@@ -715,6 +731,11 @@ _STRINGS = {
                              "Изменения сначала в черновике — вступают в силу после «Применить»; "
                              "до применения работает ⌘Z.",
         "layout.reset.btn": "Сбросить",
+        "layout.blind.title": "Сейчас применить нельзя",
+        "layout.blind.body": "У PeaseBar нет разрешения «Универсальный доступ», поэтому состав строки меню "
+                             "не определить. Применение сейчас молча сотрёт текущую схему видимости, и скрытые "
+                             "значки нельзя будет вернуть. Сначала снова включите PeaseBar в Системных "
+                             "настройках → Конфиденциальность → Универсальный доступ, затем повторите.",
         "layout.apply": "Применить",
         "layout.applying": "Применение…",
         "layout.apply.tip": "Сохранить все изменения и применить сейчас (видимость и порядок сразу)",
@@ -731,6 +752,7 @@ _STRINGS = {
         "common.system": "Система", "common.cancel": "Отмена",
         "common.recapture": "Переснять значки",
         "common.open_settings": "Открыть системные настройки",
+        "common.ok": "Понятно",
         "common.ax_settings": "Открыть универсальный доступ",
         "spec.general.app": "Приложение",
         "launch.title": "Запускать PeaseBar при входе",
@@ -916,7 +938,13 @@ _STRINGS = {
         "common.system": "Système", "common.cancel": "Annuler",
         "common.recapture": "Recapturer les icônes",
         "common.open_settings": "Ouvrir Réglages Système",
+        "common.ok": "D’accord",
         "common.ax_settings": "Ouvrir Accessibilité",
+        "layout.blind.title": "Impossible d’appliquer pour l’instant",
+        "layout.blind.body": "PeaseBar n’a pas l’autorisation d’Accessibilité : impossible d’inventorier la barre "
+                             "des menus. Appliquer maintenant effacerait silencieusement votre disposition de "
+                             "visibilité, et les icônes cachées ne pourraient plus être restaurées. Réactivez "
+                             "PeaseBar dans Réglages Système → Confidentialité → Accessibilité puis réessayez.",
         "spec.general.app": "Application",
         "launch.title": "Lancer PeaseBar à l'ouverture",
         "launch.help": "Lance PeaseBar automatiquement (SMAppService ; l'état système fait foi).",
@@ -1101,7 +1129,13 @@ _STRINGS = {
         "common.system": "System", "common.cancel": "Abbrechen",
         "common.recapture": "Symbole neu aufnehmen",
         "common.open_settings": "Systemeinstellungen öffnen",
+        "common.ok": "OK",
         "common.ax_settings": "Bedienungshilfen öffnen",
+        "layout.blind.title": "Änderungen können gerade nicht angewendet werden",
+        "layout.blind.body": "PeaseBar fehlt derzeit die Bedienungshilfen-Berechtigung; die Menüleiste kann nicht "
+                             "inventarisiert werden. Ein Anwenden würde Ihr Sichtbarkeits-Layout stillschweigend "
+                             "löschen, versteckte Symbole wären nicht wiederherstellbar. Bitte aktivieren Sie "
+                             "PeaseBar erneut unter Systemeinstellungen → Datenschutz → Bedienungshilfen.",
         "spec.general.app": "App",
         "launch.title": "PeaseBar bei Anmeldung starten",
         "launch.help": "PeaseBar nach der Anmeldung automatisch starten (SMAppService; Systemzustand maßgeblich).",

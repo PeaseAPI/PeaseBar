@@ -148,6 +148,23 @@ class TestPersist(unittest.TestCase):
                              dict(sections.DEFAULT_CONFIG, _load_ok=False))
             self.assertTrue(os.path.exists(path + ".bad"))
 
+    def test写盘滚动备份上一代(self):
+        # 2026-12-06 事故教训：合法但缩水的写回防不住（读得出来≠内容正确），
+        # 每次写盘前把上一代滚到 .prev，任何意外覆盖都能一步找回
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "config.json")
+            full = {"sections": {"com.qq|QQ": sections.SECTION_HIDDEN}}
+            sections.save_config(full, path)
+            self.assertFalse(os.path.exists(path + ".prev"))  # 首写无上一代
+            sections.save_config({"sections": {}, "panel_timeout": 8}, path)
+            prev = json.load(open(path + ".prev", encoding="utf-8"))
+            self.assertEqual(prev["sections"], full["sections"])  # 缩水前的布局在 .prev 里
+            self.assertEqual(sections.load_config(path)["sections"], {})
+            # 再写一轮：.prev 滚成最新上一代
+            sections.save_config(full, path)
+            prev2 = json.load(open(path + ".prev", encoding="utf-8"))
+            self.assertEqual(prev2["sections"], {})
+
     def test加载丢弃脏分区值(self):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "config.json")

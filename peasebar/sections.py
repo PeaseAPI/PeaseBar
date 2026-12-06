@@ -18,6 +18,7 @@
 """
 import json
 import os
+import shutil
 
 SECTION_VISIBLE = "visible"
 SECTION_HIDDEN = "hidden"
@@ -164,13 +165,23 @@ def save_config(cfg, path=None, force=False):
     守卫：cfg 若来自一次失败的读取（_load_ok=False），拒绝落盘——那种写
     是按默认空配置的半盲写回，会把用户整个布局清空（2026-11-24 真机事故）。
     失败时 load_config 已把原文件隔离成 .bad，先修好再改配置。force=True
-    只给显式重建类操作；内部下划线键（如 _load_ok）不落盘。"""
+    只给显式重建类操作；内部下划线键（如 _load_ok）不落盘。
+
+    滚动备份（2026-12-06 事故教训）：每次写盘成功前把上一代滚到 .prev——
+    _load_ok 守卫只防「读不出来」，防不住「读得出来但内容缩水」的盲态写回
+    （AX 授权被换签洗掉后草稿丢了隐藏键，应用后 config 静默变小）。有 .prev
+    在，任何意外覆盖都能一步找回上一代。"""
     path = path or config_path()
     if cfg.get("_load_ok") is False and not force:
         print("[PeaseBar] 配置守卫：本次配置来自失败的读取，拒绝写盘"
               "（原文件已隔离为 .bad，先修好再改配置）")
         return False
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    try:
+        if os.path.exists(path):
+            shutil.copy2(path, path + ".prev")
+    except OSError:  # noqa: BLE001 - 备份失败不拦正常写盘（尽力而为）
+        pass
     payload = {k: v for k, v in cfg.items()
                if not (isinstance(k, str) and k.startswith("_"))}
     tmp = path + ".tmp"
