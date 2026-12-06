@@ -10,6 +10,13 @@ set -e
 cd "$(dirname "$0")/.."
 
 PY=/Library/Frameworks/Python.framework/Versions/3.14/bin/python3.14
+# TSA 时间戳服务器：默认 Apple；Apple TSA 不可达时用第三方 RFC 3161 TSA 覆盖
+# （公证接受可信第三方时间戳；2026-12-06 airport 全节点对 timestamp.apple.com 失败，
+#  Sectigo 可用：TSA_URL=http://timestamp.sectigo.com ./scripts/release.sh）
+TSA_URL="${TSA_URL:-}"
+TS_ARGS=()
+[ -n "$TSA_URL" ] && TS_ARGS=(--timestamp="$TSA_URL") || TS_ARGS=(--timestamp)
+
 SIGN_ID="${SIGN_ID:-Developer ID Application: Lianbing Song (37KWV797G8)}"
 CERTS="${CERTS:-../PeaseTerm/MacOS/certificates}"
 KEY_ID=JM97TCV7PB
@@ -30,7 +37,7 @@ sign_one() {
   local f="$1"
   codesign -dvv "$f" 2>&1 | grep -q '^Timestamp=' && return 0
   for i in 1 2 3; do
-    codesign --force --options runtime --timestamp --sign "$SIGN_ID" "$f" 2>/dev/null && return 0
+    codesign --force --options runtime "${TS_ARGS[@]}" --sign "$SIGN_ID" "$f" 2>/dev/null && return 0
     sleep 2
   done
   echo "签失败：$f" >&2; return 1
@@ -42,7 +49,7 @@ find "${APP}/Contents/Frameworks" "${APP}/Contents/Resources" \
 find "${APP}/Contents/Frameworks" -maxdepth 1 -name '*.framework' -print0 2>/dev/null |
   while IFS= read -r -d '' f; do sign_one "$f"; done || true
 for i in 1 2 3; do
-  codesign --force --deep --options runtime --timestamp \
+  codesign --force --deep --options runtime "${TS_ARGS[@]}" \
     --entitlements entitlements.plist --sign "$SIGN_ID" "${APP}" 2>/dev/null && break
   sleep 3
 done
@@ -55,7 +62,7 @@ mkdir -p dist/dmgroot
 cp -R "${APP}" dist/dmgroot/
 ln -s /Applications dist/dmgroot/Applications
 hdiutil create -volname PeaseBar -srcfolder dist/dmgroot -ov -format UDZO "${DMG}" >/dev/null
-codesign --force --timestamp --sign "$SIGN_ID" "${DMG}"
+codesign --force "${TS_ARGS[@]}" --sign "$SIGN_ID" "${DMG}"
 echo "== DMG：${DMG} ($(du -h "${DMG}" | awk '{print $1}')) =="
 
 [[ "$SKIP_NOTARIZE" == "1" ]] && { echo "SKIP_NOTARIZE=1，止于签名 DMG"; exit 0; }
