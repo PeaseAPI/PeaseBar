@@ -346,11 +346,23 @@ def set_apps_allowed(bids, allowed, hard=True):
     # 本键以系统原生 data 格式（嵌套 bplist 数组）写回，整个 plist 由下面统一
     # dumps——裸数组系统解不开，绝不能直接塞
     outer["trackedApplications"] = plistlib.dumps(recs, fmt=plistlib.FMT_BINARY)
-    # 原子写：先临时文件再 replace，避免被系统读到半截
+    # 原子写：先临时文件再 replace，避免被系统读到半截。
+    # TCC 降级（2026-12-06 报障十二·续）：受保护目录（Apple 组容器）里创建
+    # 新文件需要「App 管理」授权——换签洗掉授权后 open(tmp) 报 EPERM，整条
+    # CC 通道静默瘫痪（应用改动无变化）。但覆写已有文件放行：此时直接覆写
+    # 主文件。只对 PermissionError 降级（磁盘满等照抛，防截断主文件）；
+    # plist 仅几十 KB，覆写窗口毫秒级，可接受。授权恢复后自动回到原子写。
+    payload = plistlib.dumps(outer, fmt=plistlib.FMT_BINARY)
     tmp = CC_PLIST + ".peasebar.tmp"
-    with open(tmp, "wb") as f:
-        f.write(plistlib.dumps(outer, fmt=plistlib.FMT_BINARY))
-    os.replace(tmp, CC_PLIST)
+    try:
+        with open(tmp, "wb") as f:
+            f.write(payload)
+        os.replace(tmp, CC_PLIST)
+    except PermissionError:
+        print("[PeaseBar] CC 写入降级：无权创建临时文件（缺 App 管理授权），"
+              "直接覆写主文件")
+        with open(CC_PLIST, "wb") as f:
+            f.write(payload)
     # 写后校验：重读必须能解回 dict 数组，否则如实上报不假装成功
     try:
         with open(CC_PLIST, "rb") as f:

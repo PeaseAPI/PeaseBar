@@ -77,12 +77,25 @@ def _read():
 
 def _write(data):
     """原子写 + 立即清 cfprefsd 缓存：agent 重启前缓存里还是旧值，
-    必须先杀 cfprefsd 再杀 agent，新表才会在重画时被读到。"""
+    必须先杀 cfprefsd 再杀 agent，新表才会在重画时被读到。
+
+    TCC 降级（2026-12-06 报障十二·续）：受保护目录里创建新文件需
+    「App 管理」授权（换签洗掉后 EPERM），覆写已有文件放行——此时
+    直接覆写主文件。只对 PermissionError 降级（磁盘满等照抛）。"""
+    import io
     import subprocess
+    buf = io.BytesIO()
+    plistlib.dump(data, buf)
+    payload = buf.getvalue()
     tmp = PLIST_PATH + ".peasebar.tmp"
-    with open(tmp, "wb") as f:
-        plistlib.dump(data, f)
-    os.replace(tmp, PLIST_PATH)
+    try:
+        with open(tmp, "wb") as f:
+            f.write(payload)
+        os.replace(tmp, PLIST_PATH)
+    except PermissionError:
+        print("[PeaseBar] 顺序表写入降级：无权创建临时文件，直接覆写主文件")
+        with open(PLIST_PATH, "wb") as f:
+            f.write(payload)
     subprocess.run(["killall", "cfprefsd"], capture_output=True)
 
 
