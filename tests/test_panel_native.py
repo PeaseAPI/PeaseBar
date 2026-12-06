@@ -82,12 +82,32 @@ class TestNativeHiddenItems(unittest.TestCase):
         self.assertEqual({m.owner_bundle_id for m in out},
                          {"com.example.app", "com.example.gone"})
 
-    def test_不可控项真在栏上不补伪项(self):
-        """QQ 案例（2026-11-24）：系统藏不掉的 bid 真项就在盘点里，
-        再补伪项就是「栏上有、格子却标成原生隐藏」的鬼影——靠 seen 实况去重挡掉。"""
+    def test_不可控项真在栏上补格子并带标注(self):
+        """报障十三（2026-12-06 WPS 云服务）：系统不托管的 bid 写了 false
+        也永远赖在栏上——旧规则「在栏上不补」（11-24 QQ 案例）让它们两头
+        消失：栏上藏不掉、面板找不到，点击隐藏毫无反馈。改为补格子并带
+        unmanageable 标注：「栏上有+面板也有」的鬼影困惑由 tooltip 显式
+        化解（可见性 > 静默）。"""
         out = self._run([_seen_item("com.example.gone")],
                         {"com.example.app", "com.example.gone"},
                         unman={"com.example.gone"})
+        by_bid = {m.owner_bundle_id: m for m in out}
+        self.assertIn("com.example.gone", by_bid)
+        self.assertTrue(by_bid["com.example.gone"].unmanageable)
+        self.assertFalse(by_bid["com.example.app"].unmanageable)
+        # 托管得住的在栏上项仍不补（QQ 正常场景：栏上有就栏上点，不重复）
+        out2 = self._run([_seen_item("com.example.live")],
+                         {"com.example.app", "com.example.gone"},
+                         unman={"com.example.live"})
+        self.assertNotIn("com.example.live",
+                         {m.owner_bundle_id for m in out2})
+
+    def test_托管得住的在栏上项仍不补(self):
+        """QQ 案例（2026-11-24）保留：托管得住的 bid（不在不可控名单）
+        真项在盘点里时不补，避免「栏上有、格子却标原生隐藏」鬼影。"""
+        out = self._run([_seen_item("com.example.gone")],
+                        {"com.example.app", "com.example.gone"},
+                        unman=set())
         self.assertEqual({m.owner_bundle_id for m in out}, {"com.example.app"})
 
     def test_伪项按配置order排序(self):

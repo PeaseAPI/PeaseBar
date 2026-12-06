@@ -290,6 +290,7 @@ _STRINGS = {
         "panel.tip.stashed": "\n被系统收纳：坐标不可信，走 AX 直接投递",
         "panel.tip.notched": "\n▨ 被刘海遮挡",
         "panel.tip.native": "\n原生隐藏：点按会临时显回并触发，稍后自动收回",
+        "panel.tip.unmanageable": "\n（系统不托管此图标，无法隐藏；可点按显回）",
         "panel.empty": "没有隐藏的图标",
         # ---- 启动权限弹窗（app.py） ----
         "app.ax.title": "需要辅助功能权限",
@@ -479,6 +480,7 @@ _STRINGS = {
         "panel.tip.stashed": "\n被系統收納：座標不可信，改走 AX 直接遞交",
         "panel.tip.notched": "\n▨ 被瀏海遮擋",
         "panel.tip.native": "\n原生隱藏：點按會暫時顯現並觸發，稍後自動收回",
+        "panel.tip.unmanageable": "\n（系統不託管此圖示，無法隱藏；可點按顯現）",
         "panel.empty": "沒有隱藏的圖示",
         "app.ax.title": "需要輔助功能權限",
         "app.ax.body": "PeaseBar 需要讀取選單列圖示（輔助功能權限）才能運作。\n"
@@ -673,6 +675,7 @@ _STRINGS = {
         "panel.tip.stashed": "\nStashed by the system: coordinates unreliable; delivered via AX directly",
         "panel.tip.notched": "\n\u25a8 Hidden by the notch",
         "panel.tip.native": "\nNatively hidden: clicking briefly reveals and triggers it, then it hides again",
+        "panel.tip.unmanageable": "\n(Not managed by macOS — cannot be hidden; click to reveal)",
         "panel.empty": "No hidden icons",
         "app.ax.title": "Accessibility Permission Needed",
         "app.ax.body": "PeaseBar needs Accessibility permission to read menu bar icons.\n"
@@ -865,6 +868,7 @@ _STRINGS = {
         "panel.tip.stashed": "\nСпрятано системой: координаты недостоверны, подача через AX",
         "panel.tip.notched": "\n\u25a8 Закрыто вырезом",
         "panel.tip.native": "\nСкрыт нативно: клик временно покажет и вызовет, затем снова скроется",
+        "panel.tip.unmanageable": "\n(Не управляется macOS — скрыть нельзя; клик покажет)",
         "panel.empty": "Нет скрытых значков",
         "app.ax.title": "Нужен универсальный доступ",
         "app.ax.body": "PeaseBar нужен универсальный доступ для чтения значков.\n"
@@ -1056,6 +1060,7 @@ _STRINGS = {
         "panel.tip.stashed": "\nRangé par le système : coordonnées peu fiables, envoi via AX",
         "panel.tip.notched": "\n\u25a8 Masqué par l'encoche",
         "panel.tip.native": "\nMasqué nativement : un clic le révèle et déclenche, puis il se recache",
+        "panel.tip.unmanageable": "\n(Non géré par macOS — impossible à masquer ; cliquez pour révéler)",
         "panel.empty": "Aucune icône masquée",
         "app.ax.title": "Accessibilité requise",
         "app.ax.body": "PeaseBar a besoin de l'accessibilité pour lire les icônes.\n"
@@ -1247,6 +1252,7 @@ _STRINGS = {
         "panel.tip.stashed": "\nVom System verstaut: Koordinaten unzuverlässig, Zustellung über AX",
         "panel.tip.notched": "\n\u25a8 Vom Notch verdeckt",
         "panel.tip.native": "\nNativ verborgen: Klick zeigt es kurz und löst aus, danach wieder verborgen",
+        "panel.tip.unmanageable": "\n(Nicht von macOS verwaltet — ausblenden unmöglich; Klick zeigt es)",
         "panel.empty": "Keine verborgenen Symbole",
         "app.ax.title": "Bedienungshilfen benötigt",
         "app.ax.body": "PeaseBar benötigt Bedienungshilfen zum Lesen der Symbole.\n"

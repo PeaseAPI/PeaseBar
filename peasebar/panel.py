@@ -137,18 +137,26 @@ def native_hidden_items(items, cfg):
     # OneDrive/ToDesk/Synology 全体不见）。配置要藏且确实不在栏上的，必须补
     # 回弹窗，用户才找得到、能显回。
     now_hidden = ccnative.hidden_bids_now() | set(ccnative.last_hidden())
+    unmanaged = ccnative.unmanageable_set()
     out = []
     for key, sec in cfg["sections"].items():
         if sec != sections.SECTION_HIDDEN:
             continue
         bid, _, part = key.partition("|")
-        if bid in seen or ccnative.is_protected(bid) or bid not in now_hidden:
-            continue  # 在盘点里（面板旧逻辑管）/受保护/App 没在跑：都不补
+        if ccnative.is_protected(bid) or bid not in now_hidden:
+            continue  # 受保护/App 没在跑：都不补
+        # 不可控例外（2026-12-06 报障十三）：系统不托管的图标写了 false 也
+        # 永远赖在栏上（WPS 云服务案例），原「在盘点里不补」让它们两头消失——
+        # 栏上藏不掉、面板找不到，点击隐藏毫无反馈。补进格子带标注：用户
+        # 至少能看见状态、能显回、能理解为什么藏不住。
+        if bid in seen and bid not in unmanaged:
+            continue  # 在盘点里且托管得住：面板旧逻辑管（栏上直接点）
         out.append(types.SimpleNamespace(
             label=part or bid, owner_app=bid.rsplit(".", 1)[-1],
             owner_bundle_id=bid, owner_pid=-1, key_part=part,
             stashed=False, notched=False, frame=None, el=None,
-            is_stash_button=False, native_hidden=True))
+            is_stash_button=False, native_hidden=True,
+            unmanageable=(bid in seen)))
     # 按配置 order 排：布局页拖完的顺序要立刻在面板生效（2026-11-25 用户反馈
     # 「顺序没变」的真根因——伪项原先按 sections 字典插入序输出，而拖动写的
     # 是 order 字段，两边永不相干）。order 里没有的键按原有插入序垫底。
@@ -653,6 +661,8 @@ class RescuePanel(NSObject):
             tip += tr("panel.tip.notched")
         if getattr(item, "native_hidden", False):
             tip += tr("panel.tip.native")
+        if getattr(item, "unmanageable", False):
+            tip += tr("panel.tip.unmanageable")
         btn.setToolTip_(tip)
         btn.setAccessibilityLabel_(item.label)
         # 身份标识用配置键（与设置窗口同一套）：图标名是活文本，不能当身份用
